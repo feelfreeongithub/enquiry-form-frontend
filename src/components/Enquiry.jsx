@@ -1,11 +1,72 @@
 import { Button, Label, Textarea, TextInput } from "flowbite-react";
+import EnquiryList from "./enquiry-list/EnquiryList";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { toast, ToastContainer } from "react-toastify";
 
 function Enquiry() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+
+  const [enquiryList, setEnquiryList] = useState([]);
+
   let saveEnquiry = (e) => {
     e.preventDefault();
+
+    let formData = {
+      name: e.target.name.value,
+      email: e.target.email.value,
+      phone: e.target.phone.value,
+      message: e.target.message.value,
+    };
+
+    axios
+      .post("http://localhost:8000/api/web/enquiry/insert-enquiry", formData)
+      .then((res) => {
+        console.log(res.data);
+        toast.success("Enquiry Saved successfully");
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          message: "",
+        });
+      });
   };
+
+  let getValue = (e) => {
+    let inputName = e.target.name;
+    let inputValue = e.target.value;
+    let oldData = { ...formData };
+
+    oldData[inputName] = inputValue;
+    setFormData(oldData);
+  };
+
+  let getAllEnquiry = () => {
+    axios
+      .get("http://localhost:8000/api/web/enquiry/enquiry-list")
+      .then((res) => {
+        return res.data;
+      })
+      .then((finalData) => {
+        if (finalData.status) {
+          setEnquiryList(finalData.data);
+        }
+      });
+  };
+
+  useEffect(() => {
+    getAllEnquiry();
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-10">
+      <ToastContainer />
       <h1 className="mb-8 text-center text-4xl font-bold text-slate-800">
         Welcome Simi
       </h1>
@@ -29,6 +90,8 @@ function Enquiry() {
                 type="text"
                 placeholder="Enter your name"
                 required
+                onChange={getValue}
+                value={formData.name}
               />
             </div>
 
@@ -43,6 +106,8 @@ function Enquiry() {
                 type="email"
                 placeholder="Enter your email"
                 required
+                onChange={getValue}
+                value={formData.email}
               />
             </div>
 
@@ -57,6 +122,8 @@ function Enquiry() {
                 type="tel"
                 placeholder="Enter your phone"
                 required
+                onChange={getValue}
+                value={formData.phone}
               />
             </div>
 
@@ -71,6 +138,8 @@ function Enquiry() {
                 placeholder="Enter your message..."
                 rows={5}
                 required
+                onChange={getValue}
+                value={formData.message}
               />
             </div>
             <Button
@@ -84,46 +153,7 @@ function Enquiry() {
         </div>
 
         {/* Right Grid - Table (70%) */}
-        <div className="rounded-xl bg-white p-6 shadow-lg overflow-x-auto">
-          <h2 className="mb-6 text-2xl font-bold text-slate-800">
-            Enquiry List
-          </h2>
-
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-100 text-gray-700 uppercase">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Phone</th>
-                <th className="px-4 py-3">Message</th>
-                <th className="px-4 py-3">Edit</th>
-                <th className="px-4 py-3">Delete</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr className="border-b">
-                <td className="px-4 py-3">1</td>
-                <td className="px-4 py-3">Rahul</td>
-                <td className="px-4 py-3">rahul@gmail.com</td>
-                <td className="px-4 py-3">9876543210</td>
-                <td className="px-4 py-3">Need website development</td>
-                <td className="px-4 py-3">
-                  <button className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700">
-                    Edit
-                  </button>
-                </td>
-
-                <td className="px-4 py-3">
-                  <button className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700">
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <EnquiryList data={enquiryList} />
       </div>
     </div>
   );
